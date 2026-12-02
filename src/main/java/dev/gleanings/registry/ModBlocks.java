@@ -18,7 +18,7 @@ public final class ModBlocks {
     public static final DeferredBlock<HeavyDeepslateBlock> HEAVY_DEEPSLATE = BLOCKS.register(
             "heavy_deepslate",
             () -> new HeavyDeepslateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE)
-                    .strength(150.0F, 3600.0F)   // obsidian is 50 / 1200
+                    .strength(40.0F, 1200.0F)    // obsidian is 50/1200; heavy but minable
                     .requiresCorrectToolForDrops()));
 
     public static final DeferredItem<BlockItem> HEAVY_DEEPSLATE_ITEM =
