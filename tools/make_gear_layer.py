@@ -20,6 +20,7 @@ LIGHT = (0x9A, 0x71, 0x50)
 PALE = (0xC9, 0xA2, 0x7A)
 STEEL = (0x5E, 0x71, 0x8C)
 STEEL_L = (0x8B, 0x9E, 0xB8)
+STEEL_D = (0x3E, 0x4C, 0x60)
 BRASS = (0x8A, 0x6B, 0x33)
 LAMP = (0xE6, 0xCE, 0x3E)
 HOT = (0xFF, 0xF3, 0xB0)
@@ -86,6 +87,32 @@ def main():
         put(x, 31, BRASS)
     for (x, y) in ((1, 28), (1, 29), (2, 28), (3, 28)):
         put(x, y, PALE)
+
+    # --- structure, so the pieces read as gear rather than as tinted skin -------
+    # helmet: a chin strap down both sides of the face, and a crown seam
+    for x in range(8, 16):
+        put(x, 8, STEEL)                       # band across the brow
+    for y in range(9, 13):
+        put(8, y, STEEL_D)
+        put(15, y, STEEL_D)
+    for x in range(9, 15):
+        put(x, 11, STEEL_D)                    # jaw line under the lamp
+
+    # body: two shoulder straps and a belt buckle
+    for y in range(20, 26):
+        put(21, y, STEEL_D)
+        put(34, y, STEEL_D)
+    for x in range(24, 32):
+        put(x, 24, BRASS)
+    put(27, 24, PALE)
+    put(28, 24, PALE)
+
+    # boots: three lace crossbars over the ankle
+    for y in (28, 29):
+        for x in range(4, 8):
+            put(x, y, STEEL_D)
+    put(4, 28, PALE)
+    put(7, 29, PALE)
 
     # grain: a deterministic stipple of the next-darker tone. Leather is not a flat
     # colour at 64x32, and this is what makes it read as material instead of paint.
