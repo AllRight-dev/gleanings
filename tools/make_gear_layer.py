@@ -19,6 +19,7 @@ MID = (0x6E, 0x4C, 0x36)
 LIGHT = (0x9A, 0x71, 0x50)
 PALE = (0xC9, 0xA2, 0x7A)
 STEEL = (0x5E, 0x71, 0x8C)
+STEEL_L = (0x8B, 0x9E, 0xB8)
 BRASS = (0x8A, 0x6B, 0x33)
 LAMP = (0xE6, 0xCE, 0x3E)
 HOT = (0xFF, 0xF3, 0xB0)
@@ -55,13 +56,27 @@ def main():
         for x in range(5, 14):
             if out[y, x, 3] > 0 and 0x08 <= x < 0x10:
                 out[y, x] = (*STEEL, 255)          # the whole front reads as a frame
+    # a 4x3 lamp with a hot corner, framed in steel: at 64x32 the head block is the
+    # whole helmet, so the lamp must be big enough to read as a light source
+    for y in range(9, 13):
+        for x in range(9, 15):
+            if out[y, x, 3] > 0:
+                out[y, x] = (*STEEL, 255)
     for y in range(10, 12):
         for x in range(10, 14):
             put(x, y, LAMP)
+    put(10, 10, HOT)
     put(11, 10, HOT)
-    # a steel rim just above the lamp
-    for x in range(10, 14):
-        put(x, 9, STEEL)
+    # rivets either side of the lamp
+    for (x, y) in ((7, 11), (16, 11)):
+        if out[y, x, 3] > 0:
+            out[y, x] = (*STEEL_L, 255)
+
+    # ankle guard: a steel band just above the sole
+    for y in range(23, 26):
+        for x in range(0, 16):
+            if out[y, x, 3] > 0:
+                out[y, x] = (*STEEL, 255)
 
     # boots: a brass sole band across the leg block, lower edge only
     for y in range(26, 31):
@@ -73,7 +88,11 @@ def main():
             out[25, x] = (*STEEL, 255)
 
     # two feather hints on the outer side of each boot
-    for (x, y) in ((1, 22), (2, 21), (2, 23), (3, 22)):
+    # a folded wing: three descending strokes on the outer face
+    for (x, y) in ((1, 18), (1, 19), (1, 20), (2, 19), (2, 20), (3, 20)):
+        if out[y, x, 3] > 0:
+            out[y, x] = (*PALE, 255)
+    for (x, y) in ((1, 21), (2, 21)):
         if out[y, x, 3] > 0:
             out[y, x] = (*LIGHT, 255)
 
