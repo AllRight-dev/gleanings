@@ -1,12 +1,17 @@
 package dev.gleanings.item;
 
+import dev.gleanings.client.HeavyShieldRenderer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * A shield that does not need to be raised, and therefore is not a ShieldItem.
@@ -27,6 +32,26 @@ public class HeavyShieldItem extends Item {
 
     public HeavyShieldItem(Properties properties) {
         super(properties);
+    }
+
+    /**
+     * Vanilla's own shield renderer is what gives a shield its arm attachment and
+     * offhand angle; this hands the client the same pipeline with our texture.
+     * Called on the client only.
+     */
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
+            private BlockEntityWithoutLevelRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new HeavyShieldRenderer(Minecraft.getInstance().getEntityModels());
+                }
+                return renderer;
+            }
+        });
     }
 
     @Override
