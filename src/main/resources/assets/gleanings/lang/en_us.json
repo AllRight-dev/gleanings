@@ -32,5 +32,6 @@
   "message.gleanings.moon.7": "Waxing Gibbous",
   "message.gleanings.weather.0": "Clear",
   "message.gleanings.weather.1": "Rain",
-  "message.gleanings.weather.2": "Thunder"
+  "message.gleanings.weather.2": "Thunder",
+  "itemGroup.gleanings": "Gleanings"
 }

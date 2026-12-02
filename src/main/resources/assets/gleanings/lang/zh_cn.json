@@ -32,5 +32,6 @@
   "message.gleanings.moon.7": "盈凸月",
   "message.gleanings.weather.0": "晴",
   "message.gleanings.weather.1": "雨",
-  "message.gleanings.weather.2": "雷暴"
+  "message.gleanings.weather.2": "雷暴",
+  "itemGroup.gleanings": "拾遗"
 }

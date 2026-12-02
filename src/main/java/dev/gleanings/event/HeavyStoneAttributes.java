@@ -56,6 +56,15 @@ public final class HeavyStoneAttributes {
         if (!event.getItemStack().is(dev.gleanings.registry.ModItems.WINGED_BOOTS.get())) {
             return;
         }
+        // A jump that is visibly higher than vanilla, so the boots read as "生效"
+        // the moment a player puts them on. The sneak vault on top of this is the
+        // deliberate 3-block option.
+        event.addModifier(Attributes.JUMP_STRENGTH,
+                new AttributeModifier(id("winged_boots_jump"),
+                        0.12,
+                        AttributeModifier.Operation.ADD_VALUE),
+                EquipmentSlotGroup.FEET);
+
         event.addModifier(Attributes.STEP_HEIGHT,
                 new AttributeModifier(id("winged_boots_step"),
                         dev.gleanings.item.WingedBootsItem.STEP_BONUS,

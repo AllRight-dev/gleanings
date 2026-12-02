@@ -77,6 +77,12 @@ public final class WingedBootsCharge {
 
         player.level().playSound(null, player.blockPosition(),
                 SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 1.0F, 0.6F + 0.5F * power);
+        // a puff at the feet so the vault is legible even from behind
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                    player.getX(), player.getY() + 0.1, player.getZ(),
+                    8, 0.25, 0.05, 0.25, 0.02);
+        }
 
         if (!player.getAbilities().instabuild) {
             boots.hurtAndBreak(1, player, EquipmentSlot.FEET);

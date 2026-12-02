@@ -14,9 +14,10 @@ import os
 import numpy as np
 from PIL import Image
 
-DARK = (0x3A, 0x2A, 0x1E)
+DARK = (0x4A, 0x33, 0x25)
 MID = (0x6E, 0x4C, 0x36)
 LIGHT = (0x9A, 0x71, 0x50)
+PALE = (0xC9, 0xA2, 0x7A)
 STEEL = (0x5E, 0x71, 0x8C)
 BRASS = (0x8A, 0x6B, 0x33)
 LAMP = (0xE6, 0xCE, 0x3E)
@@ -37,10 +38,13 @@ def main():
     lum = arr[..., :3].mean(axis=2) / 255.0
     out = np.zeros_like(arr)
 
-    dark_m, mid_m, light_m = lum < 0.38, (lum >= 0.38) & (lum < 0.72), lum >= 0.72
-    out[dark_m] = (*DARK, 255)
-    out[mid_m] = (*MID, 255)
-    out[light_m] = (*LIGHT, 255)
+    # four steps instead of three: the vanilla mask has a wide range and a
+    # three-step map collapses it into flat blocks
+    edges = (0.30, 0.55, 0.78)
+    out[lum < edges[0]] = (*DARK, 255)
+    out[(lum >= edges[0]) & (lum < edges[1])] = (*MID, 255)
+    out[(lum >= edges[1]) & (lum < edges[2])] = (*LIGHT, 255)
+    out[lum >= edges[2]] = (*PALE, 255)
     out[..., 3] = np.where(alpha > 0, 255, 0)
 
     def put(x, y, c):
