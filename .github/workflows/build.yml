@@ -2,8 +2,13 @@ name: Build
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: write
+
 jobs:
   build:
+    # only build pushes to main; the publish job rewrites its own branch
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -39,3 +44,31 @@ jobs:
           name: build-logs
           path: build/reports/
           if-no-files-found: ignore
+
+      # Artifacts need an authenticated API call to download, which means owning a
+      # token. A branch does not: the repository is public, so the jar can be pulled
+      # with plain HTTPS. This is what removes the token from the day-to-day loop.
+      - name: Publish jar to ci-build branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -e
+          JAR=$(ls build/libs/*.jar | head -1)
+          mkdir -p /tmp/pub
+          cp "$JAR" /tmp/pub/
+          cp build/libs/*.jar /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub
+          {
+            echo "head: $(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD)"
+            echo "built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "files:"
+            ls -la
+          } > BUILD.txt
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-build
+          git rm -rf . > /dev/null 2>&1 || true
+          cp /tmp/pub/* .
+          git add -A
+          git commit -m "build $(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+          git push --force origin ci-build
