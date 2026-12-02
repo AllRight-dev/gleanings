@@ -16,22 +16,26 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Charge-jump on the winged boots.
+ * Charge jump on the winged boots.
  *
- * Vanilla "hold jump" is not a charge - it jumps on the first tick. So the boots
- * also drive JUMP_STRENGTH to zero (see HeavyStoneAttributes), which keeps the
- * wearer planted while the key is held. Only then can a charge accumulate; on
- * release we supply the actual velocity ourselves.
+ * The first version charged on the jump key and had to be scrapped: vanilla does
+ * not send the jump key to the server at all (LivingEntity#jumping is set on the
+ * client, and ServerboundPlayerInputPacket carries only movement and sneak), so
+ * "held" was never observable. Zeroing JUMP_STRENGTH to keep the wearer grounded
+ * then made jumping impossible outright - which is exactly the bug that came back
+ * from testing.
  *
- * A tap therefore produces a small hop instead of nothing, which is what a jump
- * key is expected to do.
+ * The charge now runs on sneak, which *is* synced because the server needs it for
+ * crouching. Crouch with the boots on and power builds; stand up and it launches.
+ * A short press does nothing, so ordinary sneaking near ledges stays harmless.
  */
 @EventBusSubscriber(modid = Gleanings.MODID)
 public final class WingedBootsCharge {
 
-    private static final int FULL_CHARGE_TICKS = 10;   // 0.5s
-    private static final double MAX_LAUNCH = 0.78;     // ~3 blocks with the boots' feel
-    private static final double MIN_LAUNCH = 0.42;     // a plain vanilla hop
+    private static final int MIN_CHARGE_TICKS = 4;    // ignore incidental taps
+    private static final int FULL_CHARGE_TICKS = 14;  // ~0.7s to full
+    private static final double MAX_LAUNCH = 0.82;    // ~3 blocks
+    private static final double MIN_LAUNCH = 0.45;    // a little over a vanilla hop
     private static final Map<UUID, Integer> CHARGE = new HashMap<>();
 
     @SubscribeEvent
@@ -48,15 +52,18 @@ public final class WingedBootsCharge {
             return;
         }
 
-        if (player.jumping && player.onGround()) {
-            CHARGE.merge(id, 1, Integer::sum);
+        // sneaking on solid ground is the wind-up
+        if (player.isShiftKeyDown() && player.onGround()) {
+            int held = CHARGE.merge(id, 1, Integer::sum);
+            if (held == FULL_CHARGE_TICKS) {
+                player.level().playSound(null, player.blockPosition(),
+                        SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, 1.6F);
+            }
             return;
         }
 
-        int held = CHARGE.getOrDefault(id, 0);
-        CHARGE.remove(id);
-
-        if (held <= 0 || !player.onGround()) {
+        Integer held = CHARGE.remove(id);
+        if (held == null || held < MIN_CHARGE_TICKS || !player.onGround()) {
             return;
         }
 

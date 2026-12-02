@@ -56,26 +56,12 @@ public final class HeavyStoneAttributes {
         if (!event.getItemStack().is(dev.gleanings.registry.ModItems.WINGED_BOOTS.get())) {
             return;
         }
-        event.addModifier(Attributes.ARMOR,
-                new AttributeModifier(id("winged_boots_armor"),
-                        dev.gleanings.item.WingedBootsItem.ARMOR_POINTS,
-                        AttributeModifier.Operation.ADD_VALUE),
-                EquipmentSlotGroup.FEET);
-
         event.addModifier(Attributes.STEP_HEIGHT,
                 new AttributeModifier(id("winged_boots_step"),
                         dev.gleanings.item.WingedBootsItem.STEP_BONUS,
                         AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.FEET);
 
-        // Vanilla jump fires on the first tick of the key being held, which makes a
-        // charge impossible. Cancelling jump strength keeps the wearer grounded while
-        // the key is down; WingedBootsCharge supplies the real launch on release.
-        event.addModifier(Attributes.JUMP_STRENGTH,
-                new AttributeModifier(id("winged_boots_jump_cancel"),
-                        -1.0,
-                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
-                EquipmentSlotGroup.FEET);
     }
 
     private static ResourceLocation id(String path) {

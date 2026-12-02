@@ -1,5 +1,6 @@
 package dev.gleanings;
 
+import dev.gleanings.registry.ModArmorMaterials;
 import dev.gleanings.registry.ModBlocks;
 import dev.gleanings.registry.ModEffects;
 import dev.gleanings.registry.ModItems;
@@ -17,6 +18,7 @@ public class Gleanings {
         ModItems.ITEMS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModEffects.MOB_EFFECTS.register(modBus);
+        ModArmorMaterials.ARMOR_MATERIALS.register(modBus);
         modBus.addListener(this::addCreative);
     }
 

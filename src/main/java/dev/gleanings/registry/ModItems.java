@@ -63,7 +63,8 @@ public final class ModItems {
 
     /** A helmet with a lamp in it: level-15 light follows the wearer. */
     public static final DeferredItem<Item> MINING_HELMET =
-            ITEMS.register("mining_helmet", () -> new MiningHelmetItem(new Item.Properties().stacksTo(1)));
+            ITEMS.register("mining_helmet", () -> new MiningHelmetItem(
+                    ModArmorMaterials.GEAR, new Item.Properties().stacksTo(1)));
 
     /** A shield that blocks on its own, five hits at a time. */
     public static final DeferredItem<Item> HEAVY_SHIELD =
@@ -74,10 +75,11 @@ public final class ModItems {
 
     /** Boots that step up a full block and charge-jump three. Repair with membranes. */
     public static final DeferredItem<Item> WINGED_BOOTS =
-            ITEMS.register("winged_boots", () -> new WingedBootsItem(new Item.Properties()
-                    .stacksTo(1)
-                    .durability(200)
-                    .rarity(Rarity.UNCOMMON)));
+            ITEMS.register("winged_boots", () -> new WingedBootsItem(
+                    ModArmorMaterials.GEAR, new Item.Properties()
+                            .stacksTo(1)
+                            .durability(200)
+                            .rarity(Rarity.UNCOMMON)));
 
     private ModItems() {
     }

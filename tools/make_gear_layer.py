@@ -1,0 +1,89 @@
+"""Armour layer texture for the mining helmet and the winged boots.
+
+Both pieces share one material, so one 64x32 layer covers both: the head block of
+the sheet draws the helmet, the leg block draws the boots. Vanilla's leather layer
+is a greyscale tint mask, which renders white when used directly - so the luminance
+is mapped onto our leather/steel ramp here, then the lamp and the boot trim are
+stamped in.
+
+    python make_gear_layer.py
+"""
+import argparse
+import os
+
+import numpy as np
+from PIL import Image
+
+DARK = (0x3A, 0x2A, 0x1E)
+MID = (0x6E, 0x4C, 0x36)
+LIGHT = (0x9A, 0x71, 0x50)
+STEEL = (0x5E, 0x71, 0x8C)
+BRASS = (0x8A, 0x6B, 0x33)
+LAMP = (0xE6, 0xCE, 0x3E)
+HOT = (0xFF, 0xF3, 0xB0)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--preview", default="")
+    a = ap.parse_args()
+
+    im = Image.open(a.src).convert("RGBA")
+    arr = np.asarray(im).astype(np.float32)
+    alpha = arr[..., 3]
+
+    lum = arr[..., :3].mean(axis=2) / 255.0
+    out = np.zeros_like(arr)
+
+    dark_m, mid_m, light_m = lum < 0.38, (lum >= 0.38) & (lum < 0.72), lum >= 0.72
+    out[dark_m] = (*DARK, 255)
+    out[mid_m] = (*MID, 255)
+    out[light_m] = (*LIGHT, 255)
+    out[..., 3] = np.where(alpha > 0, 255, 0)
+
+    def put(x, y, c):
+        out[y, x] = (*c, 255)
+
+    # helmet face is the 8x8 block at (8,8); put the lamp on the forehead
+    for y in range(9, 13):
+        for x in range(5, 14):
+            if out[y, x, 3] > 0 and 0x08 <= x < 0x10:
+                out[y, x] = (*STEEL, 255)          # the whole front reads as a frame
+    for y in range(10, 12):
+        for x in range(10, 14):
+            put(x, y, LAMP)
+    put(11, 10, HOT)
+    # a steel rim just above the lamp
+    for x in range(10, 14):
+        put(x, 9, STEEL)
+
+    # boots: a brass sole band across the leg block, lower edge only
+    for y in range(26, 31):
+        for x in range(0, 16):
+            if out[y, x, 3] > 0:
+                out[y, x] = (*BRASS, 255)
+    for x in range(0, 16):
+        if out[25, x, 3] > 0:
+            out[25, x] = (*STEEL, 255)
+
+    # two feather hints on the outer side of each boot
+    for (x, y) in ((1, 22), (2, 21), (2, 23), (3, 22)):
+        if out[y, x, 3] > 0:
+            out[y, x] = (*LIGHT, 255)
+
+    result = Image.fromarray(out.astype(np.uint8), "RGBA")
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    result.save(a.out)
+
+    opaque = int((np.asarray(result)[..., 3] > 0).sum())
+    print(f"wrote {a.out}  {result.size}  opaque {opaque}")
+
+    if a.preview:
+        result.resize((result.width * 8, result.height * 8), Image.NEAREST).save(a.preview)
+        print("preview:", a.preview)
+
+
+if __name__ == "__main__":
+    main()
