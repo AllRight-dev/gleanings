@@ -49,52 +49,43 @@ def main():
     out[..., 3] = np.where(alpha > 0, 255, 0)
 
     def put(x, y, c):
-        out[y, x] = (*c, 255)
+        if out[y, x, 3] > 0:
+            out[y, x] = (*c, 255)
 
-    # helmet face is the 8x8 block at (8,8); put the lamp on the forehead
-    for y in range(9, 13):
-        for x in range(5, 14):
-            if out[y, x, 3] > 0 and 0x08 <= x < 0x10:
-                out[y, x] = (*STEEL, 255)          # the whole front reads as a frame
-    # a 4x3 lamp with a hot corner, framed in steel: at 64x32 the head block is the
-    # whole helmet, so the lamp must be big enough to read as a light source
-    for y in range(9, 13):
-        for x in range(9, 15):
-            if out[y, x, 3] > 0:
-                out[y, x] = (*STEEL, 255)
-    for y in range(10, 12):
+    # UV layout of the vanilla leather layer (verified by dumping it):
+    #   head front   x 8..15,  y 8..12
+    #   head top     x 8..15,  y 0..7
+    #   legs/boots   x 0..15,  y 26..31   (leg front is x 4..7)
+    # Earlier stamps landed on y 23..26, which is the body area - that is why the
+    # boots showed no detail at all.
+
+    # helmet: steel brim along the bottom of the front face
+    for x in range(8, 16):
+        put(x, 12, STEEL)
+    # helmet: a 4x3 lamp in the middle of the front face, hot corner upper left
+    for y in range(9, 12):
         for x in range(10, 14):
             put(x, y, LAMP)
-    put(10, 10, HOT)
-    put(11, 10, HOT)
-    # rivets either side of the lamp
-    for (x, y) in ((7, 11), (16, 11)):
-        if out[y, x, 3] > 0:
-            out[y, x] = (*STEEL_L, 255)
+    put(10, 9, HOT)
+    put(11, 9, HOT)
+    # helmet: steel frame around the lamp
+    for x in range(9, 15):
+        put(x, 8, STEEL)
+        put(x, 12, STEEL)
+    for y in range(9, 12):
+        put(9, y, STEEL)
+        put(14, y, STEEL)
+    # helmet: rivets on the sides
+    for (x, y) in ((1, 9), (3, 9), (20, 9), (22, 9)):
+        put(x, y, STEEL_L)
 
-    # ankle guard: a steel band just above the sole
-    for y in range(23, 26):
-        for x in range(0, 16):
-            if out[y, x, 3] > 0:
-                out[y, x] = (*STEEL, 255)
-
-    # boots: a brass sole band across the leg block, lower edge only
-    for y in range(26, 31):
-        for x in range(0, 16):
-            if out[y, x, 3] > 0:
-                out[y, x] = (*BRASS, 255)
+    # boots: steel cuff, brass sole, folded wing on the outer side
     for x in range(0, 16):
-        if out[25, x, 3] > 0:
-            out[25, x] = (*STEEL, 255)
-
-    # two feather hints on the outer side of each boot
-    # a folded wing: three descending strokes on the outer face
-    for (x, y) in ((1, 18), (1, 19), (1, 20), (2, 19), (2, 20), (3, 20)):
-        if out[y, x, 3] > 0:
-            out[y, x] = (*PALE, 255)
-    for (x, y) in ((1, 21), (2, 21)):
-        if out[y, x, 3] > 0:
-            out[y, x] = (*LIGHT, 255)
+        put(x, 27, STEEL)
+        put(x, 30, BRASS)
+        put(x, 31, BRASS)
+    for (x, y) in ((1, 28), (1, 29), (2, 28), (3, 28)):
+        put(x, y, PALE)
 
     result = Image.fromarray(out.astype(np.uint8), "RGBA")
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
