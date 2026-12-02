@@ -87,6 +87,29 @@ def main():
     for (x, y) in ((1, 28), (1, 29), (2, 28), (3, 28)):
         put(x, y, PALE)
 
+    # grain: a deterministic stipple of the next-darker tone. Leather is not a flat
+    # colour at 64x32, and this is what makes it read as material instead of paint.
+    order = [DARK, MID, LIGHT, PALE]
+    for y in range(out.shape[0]):
+        for x in range(out.shape[1]):
+            if out[y, x, 3] == 0:
+                continue
+            if (x * 7 + y * 13) % 5 != 0:
+                continue
+            cur = tuple(int(v) for v in out[y, x, :3])
+            if cur in order:
+                idx = order.index(cur)
+                out[y, x] = (*order[max(0, idx - 1)], 255)
+
+    # top edge catches light, bottom edge falls into shadow: the same bevel logic
+    # the blocks use, applied per column
+    for x in range(out.shape[1]):
+        col = [y for y in range(out.shape[0]) if out[y, x, 3] > 0]
+        if not col:
+            continue
+        out[col[0], x] = (*PALE, 255)
+        out[col[-1], x] = (*DARK, 255)
+
     result = Image.fromarray(out.astype(np.uint8), "RGBA")
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     result.save(a.out)
