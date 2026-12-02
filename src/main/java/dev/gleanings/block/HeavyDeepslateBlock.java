@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class HeavyDeepslateBlock extends FallingBlock {
 
     /** Vanilla anvil values: 2 damage per block fallen, capped at 40. */
-    private static final float FALL_DAMAGE_PER_BLOCK = 2.0F;
-    private static final int FALL_DAMAGE_CAP = 40;
+    private static final float FALL_DAMAGE_PER_BLOCK = 4.0F;
+    private static final int FALL_DAMAGE_CAP = 60;
 
     public HeavyDeepslateBlock(Properties properties) {
         super(properties);
