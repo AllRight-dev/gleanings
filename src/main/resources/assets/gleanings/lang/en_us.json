@@ -33,5 +33,6 @@
   "message.gleanings.weather.0": "Clear",
   "message.gleanings.weather.1": "Rain",
   "message.gleanings.weather.2": "Thunder",
-  "itemGroup.gleanings": "Gleanings"
+  "itemGroup.gleanings": "Gleanings",
+  "block.gleanings.heavy_core": "Heavy Core"
 }

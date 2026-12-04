@@ -45,6 +45,14 @@ jobs:
           path: build/reports/
           if-no-files-found: ignore
 
+      # 静态资源校验：不开游戏也能查出缺标签、掉错物品、贴图引用不存在、
+      # 缺 lang 键、图标尺寸不合规这几类问题。失败会拦住整个构建。
+      - name: Audit assets
+        run: |
+          python3 -m pip install --quiet pillow numpy
+          python3 tools/audit_assets.py build/libs/*.jar \
+            --src src/main/java/dev/gleanings
+
       # Artifacts need an authenticated API call to download, which means owning a
       # token. A branch does not: the repository is public, so the jar can be pulled
       # with plain HTTPS. This is what removes the token from the day-to-day loop.

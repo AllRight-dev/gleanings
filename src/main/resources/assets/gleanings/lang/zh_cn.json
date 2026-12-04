@@ -33,5 +33,6 @@
   "message.gleanings.weather.0": "晴",
   "message.gleanings.weather.1": "雨",
   "message.gleanings.weather.2": "雷暴",
-  "itemGroup.gleanings": "拾遗"
+  "itemGroup.gleanings": "拾遗",
+  "block.gleanings.heavy_core": "沉重核心"
 }
