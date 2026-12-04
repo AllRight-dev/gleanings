@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
@@ -54,7 +55,8 @@ public final class WingedBootsCharge {
 
         // sneaking on solid ground is the wind-up
         if (player.isShiftKeyDown() && player.onGround()) {
-            int held = CHARGE.merge(id, 1, Integer::sum);
+            int held = CHARGE.merge(id, 1,
+                    (old, one) -> Math.min(old + one, FULL_CHARGE_TICKS));
             if (held == FULL_CHARGE_TICKS) {
                 player.level().playSound(null, player.blockPosition(),
                         SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, 1.6F);
@@ -87,6 +89,18 @@ public final class WingedBootsCharge {
         if (!player.getAbilities().instabuild) {
             boots.hurtAndBreak(1, player, EquipmentSlot.FEET);
         }
+    }
+
+    /** 断线时清掉：否则 UUID 会永久留在表里，重连后可能继承旧蓄力直接弹射。 */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        CHARGE.remove(event.getEntity().getUUID());
+    }
+
+    /** 重生（含维度切换）时同样清掉。 */
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        CHARGE.remove(event.getOriginal().getUUID());
     }
 
     private WingedBootsCharge() {
