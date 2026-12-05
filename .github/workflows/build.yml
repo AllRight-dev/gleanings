@@ -28,7 +28,23 @@ jobs:
       - name: Build with Gradle
         run: |
           chmod +x ./gradlew
-          ./gradlew build --stacktrace
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee gradle.log
+
+      # 失败时把编译日志推到 ci-errors 分支：公开仓库可直接用 raw 读，
+      # 不需要 token，也不用在本机复现构建。
+      - name: Publish compile errors
+        if: failure()
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-errors
+          git rm -rf . > /dev/null 2>&1 || true
+          cp gradle.log errors.log || true
+          { echo "head: $GITHUB_SHA"; echo "at: $(date -u +%FT%TZ)"; } > BUILD.txt
+          git add -A
+          git commit -m "compile errors for $GITHUB_SHA" || true
+          git push --force origin ci-errors || true
 
       - name: Upload jar
         uses: actions/upload-artifact@v4

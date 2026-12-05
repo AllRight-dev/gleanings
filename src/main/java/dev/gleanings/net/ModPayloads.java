@@ -17,8 +17,13 @@ public final class ModPayloads {
         registrar.playToServer(
                 ChargeJumpPayload.TYPE,
                 ChargeJumpPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(
-                        () -> WingedBootsCharge.onChargeUpdate(context.player(), payload)));
+                (payload, context) -> context.enqueueWork(() -> {
+                    // context.player() 是 Player，服务端实际类型是 ServerPlayer；
+                    // 直接传会编译不过，也避免在客户端误跑
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        WingedBootsCharge.onChargeUpdate(serverPlayer, payload);
+                    }
+                }));
     }
 
     private ModPayloads() {
