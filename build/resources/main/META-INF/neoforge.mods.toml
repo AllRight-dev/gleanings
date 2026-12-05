@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mixins]]
+config="gleanings.mixins.json"
+
+[[mods]]
+modId="gleanings"
+version="0.1.0"
+displayName="Gleanings"
+authors=""
+description='''
+Vanilla-plus content: the small things the base game forgot.
+'''
+
+[[dependencies.gleanings]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.263,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.gleanings]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"

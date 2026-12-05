@@ -1,0 +1,8 @@
+head: 5ddd41d
+built: 2026-12-05T01:59:48Z
+files:
+total 104
+drwxr-xr-x  2 runner runner  4096 Dec  5 01:59 .
+drwxrwxrwt 13 root   root    4096 Dec  5 01:59 ..
+-rw-r--r--  1 runner runner    49 Dec  5 01:59 BUILD.txt
+-rw-r--r--  1 runner runner 90200 Dec  5 01:59 gleanings-0.1.0.jar
