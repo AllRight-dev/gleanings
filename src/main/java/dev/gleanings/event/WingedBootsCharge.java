@@ -41,6 +41,9 @@ public final class WingedBootsCharge {
     /** 蓄满所需 tick，约 0.75 秒。 */
     public static final int FULL_CHARGE_TICKS = 15;
 
+    /** 轻点空格时的普通跳跃速度（= 原版 0.42 加上靴子 +0.12 的加成）。 */
+    private static final double TAP_LAUNCH = 0.54;
+
     private static final double MIN_LAUNCH = 0.46;
     private static final double MAX_LAUNCH = 0.86;
 
@@ -67,7 +70,17 @@ public final class WingedBootsCharge {
 
         Integer held = CHARGING.remove(player.getUUID());
         int ticks = Math.max(held == null ? 0 : held, payload.ticks());
-        if (ticks < MIN_CHARGE_TICKS || !player.onGround()) {
+        if (!player.onGround()) {
+            return;
+        }
+
+        // 蓄力期间跳跃被 mixin 压住，所以轻点空格必须在这里补一次普通跳跃，
+        // 否则「点一下」既不起跳也不蓄力，等于把正常跳跃弄坏了。
+        if (ticks < MIN_CHARGE_TICKS) {
+            var v = player.getDeltaMovement();
+            player.setDeltaMovement(v.x, TAP_LAUNCH, v.z);
+            player.hurtMarked = true;
+            player.hasImpulse = true;
             return;
         }
 
